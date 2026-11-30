@@ -12,6 +12,7 @@
 
 <!-- Drawn landscape behind the whole page. story.js fills it in and changes its colors per chapter. -->
 <div id="scene" aria-hidden="true"></div>
+<canvas id="embers" aria-hidden="true"></canvas>
 
 <nav class="toc" aria-label="Chapters">
   <a href="#guess">Guess</a>
@@ -296,6 +297,7 @@
     <h2>Ana turns 60 in 2086. Both of these years are still possible.</h2>
     <div class="end-grid" id="endGrid"></div>
     <p class="end-q">Which version of 2086 do Maya and Ana grow up into?</p>
+    <p class="lede" style="margin:28px 0 0;max-width:900px;text-align:left">The takeaway: places with steady climates, like the Amazon, pass their old extremes fastest, because even a little warming pushes most of their days past "normal." How far it goes depends on emissions: for Ana, it's the difference between about a quarter of her year and about half of it.</p>
     <footer class="credits">
       <p>By Team Two Degrees · DSC 106, Fall 2026</p>
       <p><a href="YOUTUBE_URL" target="_blank" rel="noopener">Watch the demo video</a> · <a href="https://github.com/wona-evelyn/dsc106-final-project" target="_blank" rel="noopener">View the code on GitHub</a></p>
@@ -309,5 +311,6 @@
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="story.js"></script>
+<script src="embers.js"></script>
 </body>
 </html>
