@@ -3,194 +3,311 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hotter Days, Heavier Downpours</title>
+<title>Born in 2026: Who Will Live Through More Extreme Heat?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<nav class="toc" aria-label="Sections">
-  <a href="#s-threshold">1 · Crossing 2°C</a>
-  <a href="#s-heat">2 · Heat days</a>
-  <a href="#s-tail">3 · Why</a>
-  <a href="#s-map">4 · Where it changes</a>
-  <a href="#s-regions">5 · Emissions</a>
-  <a href="#s-takeaway">Takeaway</a>
-  <a href="#s-writeup">Writeup</a>
+<body data-stage="0">
+
+<!-- Drawn landscape behind the whole page. story.js fills it in and changes its colors per chapter. -->
+<div id="scene" aria-hidden="true"></div>
+
+<nav class="toc" aria-label="Chapters">
+  <a href="#guess">Guess</a>
+  <a href="#ch1">1 · The goal</a>
+  <a href="#ch2">2 · Growing up</a>
+  <a href="#ch3">3 · A year</a>
+  <a href="#ch4">4 · Bodies</a>
+  <a href="#ch5">5 · Why</a>
+  <a href="#ch6">6 · Where</a>
+  <a href="#ch7">7 · Choice</a>
+  <a href="#yours">Your turn</a>
 </nav>
+
+<!-- ===== Opening: wipe away the haze ===== -->
+<header id="opening" class="opening" data-stage="0">
+  <div class="opening-text">
+    <p class="kicker light">DSC 106 Final Project</p>
+    <h1>Born in 2026</h1>
+    <p class="lede">Two kids are born today. <b class="maya-l">Maya</b> in San Diego. <b class="ana-l">Ana</b> in Manaus, in the Amazon. Who will live through more extreme heat?</p>
+  </div>
+  <canvas id="haze" aria-hidden="true"></canvas>
+  <p class="opening-hint">Drag to clear the heat haze, or scroll
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+  </p>
+</header>
+
 <main>
-  <header class="hero">
-    <p class="kicker">DSC 106 Final Project · Prototype</p>
-    <h1>Hotter Days, Heavier Downpours</h1>
-    <p class="lede">How climate change is projected to change extreme heat and extreme rainfall, from the global 2°C target down to the days people actually live through.</p>
-    <p class="muted small">This page explores how a few degrees of global warming can lead to many more extreme hot days and heavy rainfall days. Scroll through the five sections and interact with each chart to see how the changes differ by place and by emissions scenario. All projections come from CMIP6 climate model simulations.</p>
-    <div class="hook" aria-label="Extreme heat days a year on land: about 18 in 1985 to 2014, about 103 by 2071 to 2100 under high emissions">
-      <div class="hook-num"><span class="big" data-count="18">18</span><span class="hook-label">extreme heat days a year on land, 1985–2014</span></div>
-      <div class="hook-arrow" aria-hidden="true">→</div>
-      <div class="hook-num hot"><span class="big" data-count="103">103</span><span class="hook-label">by 2071–2100 with high emissions</span></div>
+
+  <!-- ===== Hook: guess first ===== -->
+  <section id="guess" class="chapter" data-stage="1">
+    <div class="card intro">
+      <p class="kicker">Before we show you anything</p>
+      <h2>When they turn 60, in 2086, how many extreme heat days a year will each of them live through?</h2>
+      <p>In 1985–2014, both places got about <b>18</b> a year. That's what "extreme" means here: a day hotter than the hottest 5% of days that place saw in 1985–2014. Every place is measured against its own normal, so 18 is the starting point everywhere.</p>
     </div>
-  </header>
-
-  <!-- ===== Section 1: Project 3 crossing map ===== -->
-  <section id="s-threshold" class="story">
-    <div class="step-text">
-      <p class="step-num">1</p>
-      <h2>When will your part of the world cross 2°C?</h2>
-      <p>Climate goals like "stay below 2°C" are about the global average, and warming does not reach every place at the same time. Pick a warming level and an emissions scenario, then find a place you know. Many places on land cross 2°C years before the world as a whole does.</p>
+    <div class="guess-grid">
+      <div class="card kid-card maya">
+        <p class="kid-name">Maya <span>San Diego</span></p>
+        <label class="guess-input">My guess <input id="guessMaya" type="number" min="0" max="365" inputmode="numeric" placeholder="?"> days a year</label>
+        <div class="guess-result" id="resMaya" hidden></div>
+      </div>
+      <div class="card kid-card ana">
+        <p class="kid-name">Ana <span>Manaus, Amazon</span></p>
+        <label class="guess-input">My guess <input id="guessAna" type="number" min="0" max="365" inputmode="numeric" placeholder="?"> days a year</label>
+        <div class="guess-result" id="resAna" hidden></div>
+      </div>
     </div>
-    <p id="subtitle" class="muted"></p>
-
-    <section class="controls" aria-label="Controls for the crossing map">
-      <div class="control"><span class="label">Warming level</span><div id="thresholds" class="segmented" role="group" aria-label="Warming level"></div></div>
-      <div class="control"><span class="label">Emissions scenario</span><div id="scenarios" class="segmented" role="group" aria-label="Emissions scenario"></div></div>
-      <div class="control"><label class="label" for="place">Place</label><select id="place"></select></div>
-    </section>
-
-    <p id="headline" class="headline" aria-live="polite"></p>
-
-    <section class="layout">
-      <figure class="map-wrap">
-        <canvas id="map" aria-label="World map of the year each place crosses the selected warming level"></canvas>
-        <div id="legend"></div>
-        <figcaption class="muted">Hover for details. Click anywhere to select that place.</figcaption>
-      </figure>
-      <figure class="panel">
-        <h3 id="rangeTitle"></h3>
-        <p class="muted small0">Dots are the model median. Bars run from the earliest to the latest model.</p>
-        <svg id="range"></svg>
-      </figure>
-    </section>
-
-    <section class="panel wide">
-      <h3 id="lineTitle"></h3>
-      <svg id="line"></svg>
-    </section>
-    <p id="method" class="muted small"></p>
+    <div class="card reveal-row">
+      <button id="revealBtn" type="button" class="btn-dark">Reveal the real numbers</button>
+      <p id="revealText" class="reveal-text" aria-live="polite"></p>
+    </div>
   </section>
 
-  <p class="bridge">So what does 2°C actually feel like, day to day?</p>
+  <!-- ===== News strip ===== -->
+  <section id="news" class="chapter tight" data-stage="1">
+    <div class="card intro">
+      <p class="kicker">This isn't only a projection</p>
+      <h2>Extreme heat is already in the headlines, in both kids' worlds</h2>
+    </div>
+    <div class="news-strip">
+      <a class="news card" href="https://www.npr.org/2021/07/02/1012467409/hundreds-are-believed-to-have-died-during-the-pacific-northwest-heat-wave" target="_blank" rel="noopener">
+        <span class="news-src">NPR · July 2021</span>
+        <span class="news-title">Hundreds are believed to have died during the Pacific Northwest heat wave</span>
+      </a>
+      <a class="news card" href="https://vancouverisland.ctvnews.ca/world/article/california-and-the-western-us-broil-in-record-heat-wave" target="_blank" rel="noopener">
+        <span class="news-src">AP via CTV News · September 2022</span>
+        <span class="news-title">California and the Western U.S. broil in record heat wave</span>
+      </a>
+      <a class="news card" href="https://www.pbs.org/newshour/world/extreme-drought-across-brazils-amazon-worsens-local-fears-for-the-future" target="_blank" rel="noopener">
+        <span class="news-src">PBS NewsHour (AP) · October 2023</span>
+        <span class="news-title">Extreme drought across Brazil's Amazon worsens local fears for the future</span>
+      </a>
+      <a class="news card" href="https://www.climate.gov/news-features/event-tracker/drought-parches-central-amazon-october-2023" target="_blank" rel="noopener">
+        <span class="news-src">NOAA Climate.gov · October 2023</span>
+        <span class="news-title">Drought parches central Amazon</span>
+      </a>
+    </div>
+  </section>
 
-  <!-- ===== Section 2: heat days over time ===== -->
-  <section id="s-heat" class="story">
-    <div class="step-text">
-      <p class="step-num">2</p>
-      <h2>But nobody lives through an average</h2>
-      <p>2°C sounds small, but people experience weather one day at a time. From here on we compare against <span class="fill" data-fact="baseline">1985–2014</span> instead of 1850–1900, because the question changes from "how much has the planet warmed?" to "how different will days be from what people are used to now?" We call a day "extreme heat" when it is hotter than that place's hottest 5% of days from that period, which by definition is about <b class="fill" data-fact="baseDays">18</b> days a year. Hover the chart to see how the count climbs.</p>
+  <!-- ===== Chapter 1: the 2°C goal (AND) ===== -->
+  <section id="ch1" class="chapter" data-stage="1">
+    <div class="card intro">
+      <p class="kicker">Chapter 1 · The goal</p>
+      <h2>The world is trying to stay under 2°C. Their homes will get there sooner.</h2>
+      <p>"Below 2°C" is a global average, measured against 1850–1900. On land, warming arrives faster than the average.</p>
+      <p id="crossHeadline" class="headline" aria-live="polite"></p>
     </div>
-    <div class="controls">
-      <div class="control"><span class="label">Show</span><div id="heatScen" class="segmented" role="group" aria-label="Scenarios shown"></div></div>
-    </div>
-    <p id="heatHeadline" class="headline" aria-live="polite"></p>
-    <figure class="panel">
-      <h3>Extreme heat days per year, land average</h3>
-      <p class="muted small0">Bold lines are 11-year rolling averages; faint lines show individual years.</p>
-      <svg id="heatLine"></svg>
+    <figure class="card fig">
+      <div class="fig-head">
+        <h3>Year each place first reaches 2°C of local warming <span class="muted" id="crossScenLabel"></span></h3>
+        <div id="crossLegend"></div>
+      </div>
+      <div class="map-wrap"><canvas id="crossMap" aria-label="World map of the year each place reaches 2 degrees of warming"></canvas></div>
+      <figcaption class="muted small">Hover the map for any place. Median of <span id="crossModels"></span> CMIP6 climate models, 20-year averages. Pins mark Maya's and Ana's homes.</figcaption>
     </figure>
   </section>
 
-  <p class="bridge">Why does a little warming add so many hot days?</p>
+  <!-- Baseline switch, said plainly -->
+  <section class="chapter tight" data-stage="2">
+    <div class="card switch-card">
+      <p class="kicker">But</p>
+      <h2>Nobody lives through an average.</h2>
+      <p>People feel heat one day at a time. So from here on we stop asking "how much warmer than 1850?" and ask <b>"how many days will be hotter than anything people are used to now?"</b> That means comparing every place with its own 1985–2014 normal.</p>
+    </div>
+  </section>
 
-  <!-- ===== Section 5: why the tail grows ===== -->
-  <section id="s-tail" class="story">
-    <div class="step-text">
-      <p class="step-num">3</p>
-      <h2>Why a few degrees adds so many extreme days</h2>
-      <p>These curves show every summer daily high in California, averaged over the state. When the whole curve slides a few degrees warmer, the slice past the old "hottest 5%" line grows much faster than the average does. Drag the line to try other cutoffs and see that the effect holds for any threshold.</p>
+  <!-- ===== Chapter 2: scrollytelling timeline ===== -->
+  <section id="ch2" class="chapter" data-stage="2">
+    <div class="card intro">
+      <p class="kicker">Chapter 2 · Growing up</p>
+      <h2>Their lives, one decade at a time</h2>
     </div>
-    <div class="controls">
-      <label class="slider control"><span class="label">Cutoff: <b id="tailValue"></b></span>
-        <input id="tailCut" type="range" step="0.25" aria-label="Temperature cutoff"></label>
-      <button id="tailReset" type="button">Reset to old top 5%</button>
+    <div class="scrolly">
+      <div class="scrolly-steps">
+        <div class="step card" data-step="0" data-stage="1">
+          <p class="step-label">Born in 2026</p>
+          <h3>Both kids start the same</h3>
+          <p>In 1985–2014, each place got about 18 extreme heat days a year. That's true everywhere, by definition.</p>
+        </div>
+        <div class="step card" data-step="1" data-stage="2">
+          <p class="step-label">Age 10 · the 2030s</p>
+          <h3>Barely different</h3>
+          <p id="stepText1"></p>
+        </div>
+        <div class="step card" data-step="2" data-stage="3">
+          <p class="step-label">Age 30 · the 2050s</p>
+          <h3>Ana pulls away</h3>
+          <p id="stepText2"></p>
+        </div>
+        <div class="step card" data-step="3" data-stage="4">
+          <p class="step-label">Age 60 · the 2080s</p>
+          <h3>Half of Ana's year</h3>
+          <p id="stepText3"></p>
+        </div>
+        <div class="step card" data-step="4" data-stage="3">
+          <p class="step-label">One more line</p>
+          <h3>It doesn't have to go this way</h3>
+          <p>The dashed lines are a lower-emissions future. Until the 2050s the two futures look alike. After that they split, and the gap is biggest for Ana.</p>
+        </div>
+      </div>
+      <figure class="scrolly-fig card fig">
+        <div class="fig-head">
+          <h3>Extreme heat days per year</h3>
+          <div class="key">
+            <span><svg aria-hidden="true" width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="#1c1c1a" stroke-width="3.5"/></svg><span id="keyMain">High emissions</span></span>
+            <span id="keyAltWrap"><svg aria-hidden="true" width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="#1c1c1a" stroke-width="2" stroke-dasharray="6 5" opacity="0.6"/></svg><span id="keyAlt">Lower emissions</span></span>
+          </div>
+        </div>
+        <svg id="lifeChart" role="img" aria-label="Extreme heat days per year for Maya in Southern California and Ana in the Amazon, 2020s to 2090s"></svg>
+        <figcaption class="muted small">Decade averages for the Southern California and Amazon regions, from one climate model (MPI-ESM1-2-LR).</figcaption>
+      </figure>
     </div>
-    <p id="tailHeadline" class="headline" aria-live="polite"></p>
-    <figure class="panel">
+  </section>
+
+  <!-- ===== Chapter 3: calendars ===== -->
+  <section id="ch3" class="chapter" data-stage="3">
+    <div class="card intro">
+      <p class="kicker">Chapter 3 · A year in their life</p>
+      <h2>Every square is one day. Filled squares are extreme heat.</h2>
+      <div class="controls">
+        <div class="control"><span class="label">Decade (their age)</span><div id="decadePick" class="segmented" role="group" aria-label="Decade"></div></div>
+        <div class="control"><span class="label">Emissions</span><div class="segmented scen-pick" role="group" aria-label="Emissions scenario"></div></div>
+      </div>
+    </div>
+    <div id="calendars"></div>
+    <p class="card note small">Counts are decade averages. Which days get filled is an illustration: they spread out from each place's usual hottest season.</p>
+  </section>
+
+  <!-- ===== Chapter 4: impact cards ===== -->
+  <section id="ch4" class="chapter" data-stage="3">
+    <div class="card intro">
+      <p class="kicker">Chapter 4 · What heat does to a body</p>
+      <h2>Each filled square is a day like this</h2>
+      <p>The World Health Organization estimates about <b>489,000</b> heat-related deaths a year worldwide (2000–2019).</p>
+    </div>
+    <div class="impact-grid">
+      <div class="card impact">
+        <svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/><path d="M12 8v8"/></svg>
+        <h3>Heatstroke</h3>
+        <p>When the body can't shed heat, heat exhaustion and heatstroke follow. WHO calls heatstroke a medical emergency with a high fatality rate.</p>
+      </div>
+      <div class="card impact">
+        <svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/><path d="M3 12h4l2-3 3 6 2-3h7"/></svg>
+        <h3>Heart and kidneys</h3>
+        <p>Cooling down strains the heart and kidneys. Heat also worsens heart, lung and mental health conditions.</p>
+      </div>
+      <div class="card impact">
+        <svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="4.5" r="2"/><path d="M11 7v6l-3 7"/><path d="M11 13l3 7"/><path d="M8 10h6"/><path d="M17 11v10"/></svg>
+        <h3>Older people</h3>
+        <p>Heat deaths among people over 65 rose about 85% from 2000–2004 to 2017–2021. Maya and Ana will be over 65 in the 2090s.</p>
+      </div>
+      <div class="card impact">
+        <svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>
+        <h3>Work and school</h3>
+        <p>Heat lowers how much people can work and raises accident risk, especially outdoors. Schools may close during heat waves.</p>
+      </div>
+    </div>
+    <p class="card note small">Source: <a href="https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health" target="_blank" rel="noopener">WHO fact sheet, "Heat and health"</a>.</p>
+  </section>
+
+  <!-- ===== Chapter 5: why ===== -->
+  <section id="ch5" class="chapter" data-stage="3">
+    <div class="card intro">
+      <p class="kicker">Chapter 5 · Why</p>
+      <h2>Slide the whole curve a little, and the hot tail grows a lot</h2>
+      <p>This curve is every summer daily high in California, averaged over the state. The dashed line is the old "hottest 5%" mark. Press play and watch the curve slide warmer while the line stays put.</p>
+      <div class="controls">
+        <div class="segmented" id="tailPick" role="group" aria-label="Period"></div>
+        <button id="tailPlay" type="button" class="btn-dark">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg> Play warming
+        </button>
+      </div>
+      <p id="tailHeadline" class="headline" aria-live="polite"></p>
+    </div>
+    <figure class="card fig">
       <h3>California summer daily highs (June–August)</h3>
-      <svg id="tailChart"></svg>
+      <svg id="tailChart" role="img" aria-label="Distribution of California summer daily highs, shifting warmer"></svg>
+    </figure>
+
+    <div class="card intro narrow-intro">
+      <h3>So why does Ana get it worse than Maya?</h3>
+      <p>Because Manaus has a <b>narrow</b> normal. Its days are hot but steady, so its curve is skinny. San Diego's weather swings more, so its curve is wide. Push both the same amount and see which one spills past its old top 5%.</p>
+      <label class="slider control"><span class="label">Warming: <b id="bellValue">+2.0°C</b></span>
+        <input id="bellShift" type="range" min="0" max="3" step="0.1" value="2" aria-label="Warming in degrees Celsius"></label>
+    </div>
+    <div class="bell-grid">
+      <figure class="card fig"><h3 class="maya-t">A wide curve, like San Diego</h3><svg id="bellWide" role="img" aria-label="Wide bell curve shifted warmer"></svg><p class="bell-num" id="bellWideNum"></p></figure>
+      <figure class="card fig"><h3 class="ana-t">A narrow curve, like Manaus</h3><svg id="bellNarrow" role="img" aria-label="Narrow bell curve shifted warmer"></svg><p class="bell-num" id="bellNarrowNum"></p></figure>
+    </div>
+    <p class="card note small">These two are idealized bell curves (spreads of 4°C and 1.5°C) to show the idea. They aren't the real temperature data for either city.</p>
+  </section>
+
+  <!-- ===== Chapter 6: where ===== -->
+  <section id="ch6" class="chapter" data-stage="3">
+    <div class="card intro">
+      <p class="kicker">Chapter 6 · Where else</p>
+      <h2>The biggest jump isn't where you'd expect</h2>
+      <p id="mapHeadline" class="headline" aria-live="polite"></p>
+      <p>Click anywhere on land to add a third kid, born there in 2026.</p>
+    </div>
+    <figure class="card fig">
+      <div class="fig-head">
+        <h3>More extreme heat days per year by 2071–2100 <span class="muted" id="mapScenLabel"></span></h3>
+        <div id="heatLegend"></div>
+      </div>
+      <div class="map-wrap"><canvas id="heatMap" aria-label="World map of the increase in extreme heat days per year"></canvas></div>
+      <div id="thirdKid" class="third-kid" aria-live="polite"></div>
     </figure>
   </section>
 
-  <p class="bridge">So where does it hit hardest?</p>
-
-  <!-- ===== Section 3: where heat and rain change ===== -->
-  <section id="s-map" class="story">
-    <div class="step-text">
-      <p class="step-num">4</p>
-      <h2>The biggest jump is not where you might expect</h2>
-      <p>You might guess the poles or deserts would see the biggest change. Instead, tropical land gains the most extreme heat days, because places with steady temperatures have a narrow range of "normal" and even a little warming pushes many days past their old top 5%. Switch to heavy rain: most land gets more heavy-rain days, but some regions, like the Mediterranean, get fewer.</p>
+  <!-- ===== Chapter 7: therefore ===== -->
+  <section id="ch7" class="chapter" data-stage="4">
+    <div class="card intro">
+      <p class="kicker">Chapter 7 · Therefore</p>
+      <h2>Emissions decide which future they grow up in</h2>
+      <p>Flip the switch. Every chart on this page changes with it, and so does the sky.</p>
+      <div class="big-toggle segmented scen-pick" role="group" aria-label="Emissions scenario"></div>
     </div>
-    <div class="controls">
-      <div class="control"><span class="label">Extreme</span><div id="mapVar" class="segmented" role="group" aria-label="Type of extreme"></div></div>
-      <div class="control"><span class="label">Emissions scenario</span><div id="mapScen" class="segmented" role="group" aria-label="Emissions scenario"></div></div>
-    </div>
-    <p id="mapHeadline" class="headline" aria-live="polite"></p>
-    <figure class="map-wrap solo">
-      <canvas id="xmap" aria-label="World map of the change in extreme days"></canvas>
-      <div id="xlegend"></div>
-      <figcaption id="xcaption" class="muted"></figcaption>
-    </figure>
+    <div class="futures" id="futures"></div>
   </section>
 
-  <p class="bridge">And how much of this is still up to us?</p>
-
-  <!-- ===== Section 4: regions ===== -->
-  <section id="s-regions" class="story">
-    <div class="step-text">
-      <p class="step-num">5</p>
-      <h2>So emissions decide how many extreme days we get</h2>
-      <p>Every region gains extreme heat days under both scenarios. Until about the 2050s the two paths look similar, but after that they split, and by the 2090s high emissions bring roughly 1.6 to 2 times as many extreme heat days. Choose a region to compare. The scale stays the same across regions.</p>
+  <!-- ===== Your turn ===== -->
+  <section id="yours" class="chapter" data-stage="2">
+    <div class="card intro">
+      <p class="kicker">Your turn</p>
+      <h2>Now put yourself on the chart</h2>
+      <div class="controls">
+        <label class="control"><span class="label">Your birth year</span>
+          <input id="birthYear" type="number" min="1930" max="2026" value="2005" class="num-input"></label>
+        <p class="muted small0">Then click the map to choose your home. It starts at UC San Diego.</p>
+      </div>
     </div>
-    <div class="controls">
-      <div class="control"><span class="label">Region</span><div id="regionPick" class="segmented" role="group" aria-label="Region"></div></div>
-    </div>
-    <p id="regionHeadline" class="headline" aria-live="polite"></p>
-    <figure class="panel">
-      <h3 id="regionTitle"></h3>
-      <svg id="regionBars"></svg>
-    </figure>
-    <p id="xmethod" class="muted small"></p>
-  </section>
-
-  <!-- ===== Takeaway ===== -->
-  <section id="s-takeaway" class="story takeaway">
-    <div class="step-text">
-      <h2>The takeaway</h2>
-      <p>A small change in the global average turns into a large change in the days people actually live through. On land, extreme heat days go from about 18 a year in 1985–2014 to about 59 under a middle-road scenario and about 103 under high emissions by 2071–2100. The places with the steadiest climates, like the tropics, feel it the most. And the gap between those two futures depends on how much we emit.</p>
+    <div class="yours-grid">
+      <figure class="card fig"><div class="map-wrap"><canvas id="homeMap" aria-label="World map: click to choose your home"></canvas></div></figure>
+      <div id="yourCards" class="your-cards" aria-live="polite"></div>
     </div>
   </section>
 
-  <!-- ===== Prototype writeup ===== -->
-  <section id="s-writeup" class="writeup" aria-labelledby="writeupTitle">
-    <h2 id="writeupTitle">Prototype writeup</h2>
-    <h3>What have we done so far?</h3>
-      <p>In Project 3 we used monthly temperature values. However, monthly values can hide extreme temperatures that happen within a month. In our final project we use daily temperature and precipitation values from the MPI-ESM1-2-LR model. An extreme hot day is defined as a day whose high temperature is higher than 95% of that location’s daily highs from 1985-2014. Similarly, a heavy rainfall day is one with more rain than 95% of that location’s wet days. As each location is compared to itself, 35°C may be considered an extreme temperature in Seattle but not in Phoenix. Because processing daily data for the entire planet caused Colab to run out of memory, we processed one decade at a time and saved the outputs to a JSON file that the website reads. There are 5 D3 components on the website. These include: a map showing when each location will reach 1.5/2/3°C; a line graph showing the number of extreme hot days on land between 1950 and 2100; a map showing the change in extreme hot days and heavy rainfall days globally; bar graphs showing extreme hot days per decade in 5 different regions; and a chart of California summer temperatures in which users can move the previous top 5% threshold. We found that land averages around 18 extreme hot days per year in the baseline period. By 2071-2100, this increases to around 59 days under scenario SSP2-4.5, and around 103 days under scenario SSP5-8.5.</p>
-    <h3>What will be the most challenging part of our project to design, and why?</h3>
-      <p>Connecting the first section to the rest of the page will be the most challenging part to design. The 2°C map measures warming since 1850-1900, whereas the extreme day charts use 1985-2014 as their baseline, so readers may be confused when moving between them. Because of how extreme days are defined, it also seems surprising that tropical land areas gain more extreme days than colder regions. This happens because regions with stable temperatures pass their previous top 5% with relatively small amounts of warming. Labels on the chart are needed to explain this so that the reader does not conclude that the map is incorrect. Furthermore, as only one model has been used to produce the daily data charts, we cannot yet show the differences between models, as we can with the Project 3 map. When more models are added, we must find a way to show these differences without cluttering the graphs. In addition, fitting more daily data within Colab’s memory limits will be challenging.</p>
+  <!-- ===== Ending ===== -->
+  <section id="ending" class="ending" data-stage="5">
+    <p class="kicker light">So</p>
+    <h2>Ana turns 60 in 2086. Both of these years are still possible.</h2>
+    <div class="end-grid" id="endGrid"></div>
+    <p class="end-q">Which version of 2086 do Maya and Ana grow up into?</p>
+    <footer class="credits">
+      <p>By Team Two Degrees · DSC 106, Fall 2026</p>
+      <p><a href="YOUTUBE_URL" target="_blank" rel="noopener">Watch the demo video</a> · <a href="https://github.com/wona-evelyn/dsc106-final-project" target="_blank" rel="noopener">View the code on GitHub</a></p>
+      <p class="small">Data: CMIP6 climate model projections. Extreme-day counts use daily maximum temperature (tasmax) from MPI-ESM1-2-LR, regridded to 2°. The 2°C map uses monthly temperature (tas) from <span id="modelCount"></span> models. "Maya" and "Ana" are imagined people; their numbers are the regional averages for Southern California and the Amazon.</p>
+    </footer>
   </section>
-
-  <div id="tooltip" role="status" hidden></div>
 </main>
+
+<div id="tooltip" role="status" hidden></div>
+
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
-<script src="crossing.js"></script>
-<script src="extremes.js"></script>
-<script>
-// Scroll fade-in and the count-up hook. Only runs when JS works, so content is never hidden without it.
-(() => {
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const items = document.querySelectorAll("main > section, .bridge");
-  if (!still && "IntersectionObserver" in window) {
-    items.forEach(el => el.classList.add("reveal"));
-    const io = new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-    }), { rootMargin: "0px 0px -10% 0px" });
-    items.forEach(el => io.observe(el));
-  }
-  document.querySelectorAll("[data-count]").forEach(el => {
-    const end = +el.dataset.count;
-    if (still) return;
-    const t0 = performance.now(), dur = 1400;
-    const step = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-  });
-})();
-</script>
+<script src="story.js"></script>
 </body>
 </html>
