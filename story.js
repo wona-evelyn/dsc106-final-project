@@ -766,8 +766,7 @@
       const hiV = round(X.maps.heat.ssp585[home.k]), loV = round(X.maps.heat.ssp245[home.k]);
       const a1 = 2071 - by, a2 = 2100 - by, n = STATE.scen === "ssp585" ? hiV : loV;
       document.getElementById("yourCards").innerHTML = `
-        <div class="card wide"><div class="lbl">Born ${by} near ${homeName}</div><div>You grew up with about <b>${BASE}</b> extreme heat days a year. In 2071–2100 you'll be <b>${a1}–${a2}</b>${a1 > 95 ? " (that's a long life!)" : ""}.</div></div>
-        <div class="card"><div class="lbl">High emissions</div><div class="val">${BASE + hiV}</div><div class="small">days a year (+${hiV})</div></div>
+        <div class="card wide"><div class="lbl">Born ${by} near ${homeName}</div><div>Every place starts at about <b>${BASE}</b> extreme heat days a year in 1985–2014, because "extreme" means that place's own hottest 5% of days. What changes from place to place is the future. In 2071–2100 you'll be <b>${a1}–${a2}</b>${a1 > 95 ? " (that's a long life!)" : ""}:</div></div>        <div class="card"><div class="lbl">High emissions</div><div class="val">${BASE + hiV}</div><div class="small">days a year (+${hiV})</div></div>
         <div class="card"><div class="lbl">Lower emissions</div><div class="val">${BASE + loV}</div><div class="small">days a year (+${loV})</div></div>
         <div class="card wide dark"><div class="lbl">What lower emissions saves you</div><div class="val">${hiV - loV} fewer extreme heat days a year</div></div>
         <div class="card wide"><div class="lbl">Your year in 2071–2100 · ${SCEN_NAME[STATE.scen]}</div>
