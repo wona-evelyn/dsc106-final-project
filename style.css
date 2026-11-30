@@ -26,6 +26,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, canvas:focus-visible
 #scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
 #scene svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; display: block; }
 #scene .t { transition: fill 1.4s ease, stop-color 1.4s ease, opacity 1.4s ease; }
+#embers { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 
 /* ===== Top menu (shows after the opening) ===== */
 .toc { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px;
